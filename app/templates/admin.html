@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Панель организатора{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/admin.css">
+  <script type="module" src="/static/admin.js"></script>
+{% endblock %}
+{% block content %}
+<header class="site-header page-width admin-header">
+  <img class="brand" src="/static/portfolio/feerique.png" width="135" height="42" alt="Feerique">
+  {% if signed_in %}
+    <button class="button button-quiet" id="logout" type="button">Выйти</button>
+  {% endif %}
+</header>
+{% if signed_in %}
+  <main class="page-width admin-main" id="admin-app">
+    <div class="admin-lead">
+      <div>
+        <p class="eyebrow"><span class="orange-dot" aria-hidden="true"></span>Организатор</p>
+        <h1>Панель записи<span class="period" aria-hidden="true">.</span></h1>
+      </div>
+      <nav class="admin-tabs" aria-label="Разделы панели">
+        <button class="filter-button" type="button" data-section="events" aria-pressed="true">Мероприятия</button>
+        <button class="filter-button" type="button" data-section="masters" aria-pressed="false">База мастеров</button>
+      </nav>
+    </div>
+    <div class="admin-layout" id="events-section">
+      <aside class="admin-panel event-sidebar">
+        <div class="panel-heading"><h2>Мероприятия</h2></div>
+        <button class="button button-dark" type="button" data-action="new-event">Создать мероприятие</button>
+        <div id="event-list" class="event-list"></div>
+      </aside>
+      <section id="event-workspace" aria-label="Настройки мероприятия"></section>
+    </div>
+    <section id="masters-section" aria-label="База мастеров" hidden></section>
+    <p class="toast" id="toast" role="status" hidden></p>
+    <dialog class="sheet admin-dialog" id="admin-dialog" aria-labelledby="dialog-heading">
+      <button class="close-button" type="button" id="close-dialog" aria-label="Закрыть">×</button>
+      <h2 id="dialog-heading"></h2>
+      <form id="dialog-form">
+        <div id="dialog-fields" class="form-stack"></div>
+        <p class="form-error" id="dialog-error" role="alert" hidden></p>
+        <div class="dialog-actions" id="dialog-actions"></div>
+      </form>
+    </dialog>
+  </main>
+  <footer class="site-footer page-width"><span>Панель организатора</span><span>Telegram · {{ "подключён" if telegram_enabled else "не настроен" }}</span></footer>
+{% else %}
+  <main class="page-width login-page">
+    <section class="admin-panel login-panel">
+      <p class="eyebrow"><span class="orange-dot" aria-hidden="true"></span>Организатор</p>
+      <h1>Панель записи<span class="period" aria-hidden="true">.</span></h1>
+      <form class="form-stack" id="login-form">
+        <label>Пароль<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="button button-dark" type="submit">Войти</button>
+      </form>
+    </section>
+  </main>
+{% endif %}
+{% endblock %}

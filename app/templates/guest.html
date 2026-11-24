@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} · Запись к мастерам{% endblock %}
+{% block head %}<script type="module" src="/static/guest.js"></script>{% endblock %}
+{% block content %}
+<header class="site-header page-width">
+  <img class="brand" src="/static/portfolio/feerique.png" width="148" height="46" alt="Feerique">
+  <div class="header-meta">
+    {% if event.location %}<span>{{ event.location }}</span><span class="orange-dot" aria-hidden="true"></span>{% endif %}
+    <time datetime="{{ event.event_date.isoformat() }}" data-long-date>{{ event.event_date.strftime('%d.%m.%Y') }}</time>
+  </div>
+</header>
+<main class="page-width">
+  {% if preview %}<p class="view-note">Предпросмотр для организатора · бронирование выключено</p>
+  {% elif event.is_demo %}<p class="view-note">Демо · мастера, даты и цены для примера</p>{% endif %}
+  <section class="hero" aria-labelledby="event-title">
+    <div class="hero-main">
+      <p class="eyebrow"><span class="orange-dot" aria-hidden="true"></span>Запись к мастерам</p>
+      <div class="hero-title">
+        <h1 id="event-title"{% if event.title|length > 6 %} class="long-title"{% endif %}>{{ event.title }}</h1>
+        <time class="event-stamp script" datetime="{{ event.event_date.isoformat() }}">{{ event.event_date.strftime('%d.%m') }}</time>
+      </div>
+      <p class="hero-copy">{{ event.description or "Выберите мастера, услугу и удобное время." }}</p>
+      <a class="button button-dark" href="#masters">Выбрать мастера</a>
+    </div>
+    <aside class="service-board" aria-labelledby="services-title">
+      <h2 id="services-title" class="script">Детали и цены</h2>
+      <div class="service-lines" id="service-lines">
+        {% for service in data.services %}
+          <div class="service-line">
+            <span><strong>{{ service.name }}</strong><span class="service-duration">{{ service.duration }} мин</span></span>
+            {% if service.price is not none %}<strong class="price" data-price="{{ service.price }}">{{ service.price }} {{ event.currency }}</strong>{% endif %}
+          </div>
+        {% else %}
+          <p class="muted">Услуги пока не опубликованы.</p>
+        {% endfor %}
+      </div>
+    </aside>
+  </section>
+  <section class="booking-section" id="masters" aria-labelledby="masters-title">
+    <div class="section-lead">
+      <div>
+        <h2 id="masters-title">Мастера<span class="period" aria-hidden="true">.</span></h2>
+        <p class="muted">Откройте портфолио и выберите свободное время.</p>
+      </div>
+      <div class="service-filter" id="service-filter" role="group" aria-label="Услуга"></div>
+    </div>
+    <div class="date-bar" id="date-bar" role="group" aria-label="Дата записи" hidden></div>
+    <div class="booking-grid" id="booking-grid"></div>
+    <noscript><p>Для просмотра расписания и записи включите JavaScript.</p></noscript>
+  </section>
+</main>
+<footer class="site-footer page-width">
+  <img class="brand" src="/static/portfolio/feerique.png" width="96" height="30" alt="Feerique">
+  <span>{{ event.title }}{% if event.location %} · {{ event.location }}{% endif %}</span>
+</footer>
+<dialog class="sheet" id="booking-dialog" aria-labelledby="booking-title">
+  <button class="close-button" type="button" data-close aria-label="Закрыть">×</button>
+  <div id="booking-step">
+    <p class="eyebrow"><span class="orange-dot" aria-hidden="true"></span>Ваша запись</p>
+    <h2 id="booking-title" class="script">Подтвердить запись</h2>
+    <p class="booking-summary" id="booking-summary"></p>
+    <form id="booking-form">
+      <label>Имя<input name="first_name" required maxlength="80" autocomplete="given-name" placeholder="Анна"></label>
+      <label>Фамилия<input name="last_name" required maxlength="80" autocomplete="family-name" placeholder="Иванова"></label>
+      <p class="form-error" id="booking-error" role="alert" hidden></p>
+      <button class="button button-dark" type="submit">Подтвердить запись</button>
+    </form>
+  </div>
+  <div id="success-step" class="success-step" hidden>
+    <span class="success-mark" aria-hidden="true">✓</span>
+    <h2 class="script" id="success-title" tabindex="-1">Вы записаны!</h2>
+    <p class="booking-summary" id="success-summary"></p>
+    <button class="button button-dark" type="button" data-close>Готово</button>
+  </div>
+</dialog>
+<dialog class="gallery sheet" id="gallery-dialog" aria-labelledby="gallery-title">
+  <button class="close-button" type="button" data-close aria-label="Закрыть">×</button>
+  <h2 id="gallery-title"></h2>
+  <img id="gallery-image" alt="">
+  <div class="gallery-thumbs" id="gallery-thumbs" role="group" aria-label="Фотографии"></div>
+</dialog>
+<script type="application/json" id="event-data">{{ data|tojson }}</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+services:
+  app:
+    networks:
+      - default
+      - backend
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: backend
+      traefik.http.routers.reservation.rule: "Host(`reservation.spaco.me`)"
+      traefik.http.routers.reservation.entrypoints: web
+      traefik.http.routers.reservation.service: reservation
+      traefik.http.services.reservation.loadbalancer.server.port: "8000"
+  db:
+    labels:
+      traefik.enable: "false"
+
+networks:
+  backend:
+    external: true
+    name: backend
