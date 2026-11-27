@@ -25,26 +25,6 @@
 
 Оставьте `BIND_ADDRESS=127.0.0.1` и направьте HTTPS-прокси на порт `APP_PORT`. Установите `SECURE_COOKIE=true` для рабочей панели. Передавайте исходный хост и схему в заголовках прокси. Для загрузки фото разрешите размер запроса от 13 МБ. Доступны JPEG, PNG и WebP до 12 МБ и 32 мегапикселей. Изображения сохраняются в WebP. Для восстановления сервиса сохраняйте резервные копии PostgreSQL и тома `media`.
 
-### Traefik на 192.168.100.150
-
-Конфигурация `deploy/compose.traefik.yaml` подключает приложение к существующей сети `backend` и публикует `reservation.spaco.me` на входе Traefik `web`. При запуске с этими двумя Compose-файлами подключение идёт через Traefik, PostgreSQL доступен приложению по внутренней сети проекта.
-
-Храните параметры сервера в `/mnt/storage/srv/config/reservation.env` с правами `0600`. Для HTTP-входа `web` предусмотрено `SECURE_COOKIE=false`. Используйте `SECURE_COOKIE=true`, когда клиентское подключение обслуживается по HTTPS.
-
-В каталоге исходников на сервере выполните:
-
-```sh
-docker compose --env-file /mnt/storage/srv/config/reservation.env -p reservation \
-  -f compose.yaml -f deploy/compose.traefik.yaml up -d --build --wait --wait-timeout 180
-```
-
-В локальной DNS-зоне домен должен указывать на `192.168.100.150`. Проверить маршрутизацию Traefik до настройки DNS можно по коду ответа `200` и телу `{"status":"ok"}`:
-
-```sh
-curl --fail --resolve reservation.spaco.me:80:192.168.100.150 \
-  http://reservation.spaco.me/healthz
-```
-
 ## Telegram
 
 Укажите `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` в `.env` и пересоздайте контейнер приложения командой `docker compose up -d app`. Добавьте бота в нужный чат или начните личный диалог с ним. В сообщении организатору указываются имя и фамилия, мероприятие, мастер или команда, услуга и местное время. Бронирование сохраняется до отправки уведомления. При ошибках отправка повторяется. Записи в демонстрационном мероприятии уведомлений не отправляют. [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage)
